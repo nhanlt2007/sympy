@@ -41,7 +41,7 @@ from sympy.codegen.ast import (
     real, integer,  bool_
 )
 from sympy.core import S, Rational, Float, Lambda
-from sympy.core.expr import Expr
+from sympy.core.expr import Expr, UnevaluatedExpr
 from sympy.core.numbers import equal_valued
 from sympy.functions.elementary.integers import ceiling, floor
 from sympy.printing.codeprinter import CodePrinter, rust_code, print_rust_code  # noqa:F401
@@ -335,6 +335,8 @@ class RustCodePrinter(CodePrinter):
         return open_lines, close_lines
 
     def _print_caller_var(self, expr):
+        if isinstance(expr, UnevaluatedExpr):
+            return self._print_caller_var(expr.args[0])
         if isinstance(expr, TypeCast) and not expr.explicit:
             return self._print_caller_var(expr.expr)
         elif expr.is_Rational and not expr.is_integer:
