@@ -1,7 +1,7 @@
 from __future__ import annotations
 from sympy.core import (S, pi, oo, symbols, Rational, Integer, Symbol,
                         GoldenRatio, EulerGamma, Catalan, Lambda, Dummy,
-                        Eq, Ne, Le, Lt, Gt, Ge, Mod)
+                        Eq, Ne, Le, Lt, Gt, Ge, Mod, UnevaluatedExpr)
 from sympy.functions import (Piecewise, sin, cos, Abs, exp, ceiling, sqrt,
                              sign, floor, log, Max, Min)
 from sympy.logic import ITE
@@ -68,6 +68,12 @@ def test_Functions():
 
     # Automatic rewrite
     assert rust_code(Mod(x, 3)) == 'x - 3.0*((1_f64/3.0)*x).floor()'
+
+
+def test_unevaluated_method_receiver():
+    assert rust_code(UnevaluatedExpr(x - y)**2) == "(x - y).powi(2)"
+    assert rust_code(sin(UnevaluatedExpr(x*y))) == "(x*y).sin()"
+    assert rust_code(sin(UnevaluatedExpr(S.Half))) == "(1_f64/2.0).sin()"
 
 
 def test_Pow():
